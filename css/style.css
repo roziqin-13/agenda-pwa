@@ -1,0 +1,90 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f4f6f8;
+}
+
+header {
+  background: #2563eb;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+nav {
+  display: flex;
+  justify-content: space-around;
+  background: #e5e7eb;
+  padding: 10px;
+}
+
+nav button {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+main {
+  padding: 15px;
+}
+
+.add-btn {
+  width: 100%;
+  padding: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  margin-bottom: 10px;
+}
+
+#agendaList li {
+  background: white;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+  background: white;
+  margin: 5% auto;
+  padding: 20px;
+  width: 90%;
+  max-width: 400px;
+}
+
+#editor {
+  height: 120px;
+}
+/* Hover tombol */
+button:hover {
+  background-color: #1d4ed8;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Hover agenda item */
+.agenda-item:hover {
+  background-color: #e0e7ff;
+  transform: scale(1.01);
+  transition: 0.2s;
+}
+
+/* Hover menu filter */
+.filter-tab:hover {
+  color: #2563eb;
+  border-bottom: 2px solid #2563eb;
+  cursor: pointer;
+}
+
+/* Hover icon */
+.icon-btn:hover {
+  color: #dc2626;
+  transform: scale(1.2);
+}

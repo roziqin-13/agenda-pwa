@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>AgendaKu - Pengingat Agenda</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+
+  <!-- Style -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Editor -->
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <h1>📅 AgendaKu Roziqin</h1>
+  <div id="clock"></div>
+</header>
+
+<nav>
+  <button onclick="filterAgenda('all')">Semua</button>
+  <button onclick="filterAgenda('today')">Hari Ini</button>
+  <button onclick="filterAgenda('upcoming')">Minggu Ini</button>
+  <button onclick="filterAgenda('done')">Selesai</button>
+</nav>
+
+<main>
+  <button class="add-btn" onclick="openForm()">+ Tambah Agenda</button>
+  <input type="text" id="search" placeholder="Cari agenda..." oninput="searchAgenda()">
+  <ul id="agendaList"></ul>
+</main>
+
+<!-- FORM MODAL -->
+<div class="modal" id="agendaForm">
+  <div class="modal-content">
+    <h2>Agenda Baru</h2>
+
+    <input type="text" id="title" placeholder="Judul agenda">
+    <input type="date" id="date">
+    <input type="time" id="time">
+    <input type="text" id="location" placeholder="Lokasi (opsional)">
+
+    <select id="reminder">
+      <option value="0">Tepat waktu</option>
+      <option value="5">5 menit sebelum</option>
+      <option value="10">10 menit sebelum</option>
+      <option value="30">30 menit sebelum</option>
+    </select>
+
+    <div id="editor"></div>
+
+    <button onclick="saveAgenda()">Simpan</button>
+    <button onclick="closeForm()">Batal</button>
+  </div>
+</div>
+
+<!-- SCRIPT -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
