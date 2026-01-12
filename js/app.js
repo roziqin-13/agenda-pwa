@@ -1,102 +1,101 @@
-let agendas = JSON.parse(localStorage.getItem('agendas')) || [];
-let quill = new Quill('#editor', { theme: 'snow' });
+/* ===============================
+   AGENDA PENGINGAT - APP.JS FINAL
+   =============================== */
 
-function openForm() {
-  document.getElementById('agendaForm').style.display = 'block';
-}
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('service-worker.js');
-}
+let agendas = JSON.parse(localStorage.getItem("agendas")) || [];
 
-function closeForm() {
-  document.getElementById('agendaForm').style.display = 'none';
-}
+const form = document.getElementById("agendaForm");
+const listAgenda = document.getElementById("agendaList");
 
-function saveAgenda() {
-  const agenda = {
-    id: Date.now(),
-    title: title.value,
-    date: date.value,
-    time: time.value,
-    location: location.value,
-    reminder: reminder.value,
-    description: quill.root.innerHTML,
-    status: 'belum'
-  };
+/* ===============================
+   FORMAT TANGGAL INDONESIA
+   =============================== */
+function formatTanggalIndonesia(datetime) {
+  const d = new Date(datetime);
 
-  agendas.push(agenda);
-  localStorage.setItem('agendas', JSON.stringify(agendas));
-  scheduleNotification(agenda);
-  render();
-  closeForm();
+  const hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const bulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+  return `${hari[d.getDay()]}, ${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()} – ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 }
 
-function render(list = agendas) {
-  agendaList.innerHTML = '';
-  list.forEach(a => {
-    const li = document.createElement('li');
-    li.innerHTML = `
-      <b>${a.title}</b><br>
-      ${a.date} ${a.time}<br>
-      <button onclick="toggleStatus(${a.id})">✔</button>
-      <button onclick="deleteAgenda(${a.id})">🗑</button>
+/* ===============================
+   SIMPAN DATA
+   =============================== */
+function saveData() {
+  localStorage.setItem("agendas", JSON.stringify(agendas));
+}
+
+/* ===============================
+   TAMPILKAN AGENDA
+   =============================== */
+function renderAgenda() {
+  listAgenda.innerHTML = "";
+
+  if (agendas.length === 0) {
+    listAgenda.innerHTML = "<p>Tidak ada agenda</p>";
+    return;
+  }
+
+  agendas.forEach((agenda, index) => {
+    listAgenda.innerHTML += `
+      <div class="agenda-item">
+        <h3>${agenda.judul}</h3>
+        <p>${agenda.deskripsi}</p>
+        <p class="tanggal">
+          ${formatTanggalIndonesia(agenda.waktu)}
+        </p>
+        <p>Status: ${agenda.selesai ? "✅ Selesai" : "⏳ Belum"}</p>
+        <button onclick="toggleStatus(${index})">Selesai</button>
+        <button onclick="hapusAgenda(${index})">Hapus</button>
+      </div>
     `;
-    agendaList.appendChild(li);
   });
 }
 
-function deleteAgenda(id) {
-  if (confirm('Hapus agenda?')) {
-    agendas = agendas.filter(a => a.id !== id);
-    localStorage.setItem('agendas', JSON.stringify(agendas));
-    render();
-  }
-}
+/* ===============================
+   TAMBAH AGENDA
+   =============================== */
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
 
-function toggleStatus(id) {
-  agendas = agendas.map(a => {
-    if (a.id === id) a.status = a.status === 'belum' ? 'selesai' : 'belum';
-    return a;
+  const judul = document.getElementById("judul").value;
+  const deskripsi = document.getElementById("deskripsi").value;
+  const waktu = document.getElementById("waktu").value;
+
+  agendas.push({
+    judul,
+    deskripsi,
+    waktu,
+    selesai: false
   });
-  localStorage.setItem('agendas', JSON.stringify(agendas));
-  render();
+
+  saveData();
+  renderAgenda();
+  form.reset();
+});
+
+/* ===============================
+   SELESAI / BELUM
+   =============================== */
+function toggleStatus(index) {
+  agendas[index].selesai = !agendas[index].selesai;
+  saveData();
+  renderAgenda();
 }
 
-function searchAgenda() {
-  const q = search.value.toLowerCase();
-  render(agendas.filter(a => a.title.toLowerCase().includes(q)));
-}
-
-function filterAgenda(type) {
-  if (type === 'today') {
-    const t = new Date().toISOString().slice(0,10);
-    render(agendas.filter(a => a.date === t));
-  } else if (type === 'done') {
-    render(agendas.filter(a => a.status === 'selesai'));
-  } else {
-    render();
+/* ===============================
+   HAPUS AGENDA
+   =============================== */
+function hapusAgenda(index) {
+  if (confirm("Yakin hapus agenda?")) {
+    agendas.splice(index, 1);
+    saveData();
+    renderAgenda();
   }
 }
 
-function scheduleNotification(a) {
-  if (!('Notification' in window)) return;
-  Notification.requestPermission();
-
-  const target = new Date(`${a.date}T${a.time}`);
-  target.setMinutes(target.getMinutes() - a.reminder);
-
-  const delay = target - new Date();
-  if (delay > 0) {
-    setTimeout(() => {
-      new Notification('Pengingat Agenda', {
-        body: a.title
-      });
-    }, delay);
-  }
-}
-
-setInterval(() => {
-  clock.innerText = new Date().toLocaleTimeString();
-}, 1000);
-
-render();
+/* ===============================
+   INIT
+   =============================== */
+renderAgenda();

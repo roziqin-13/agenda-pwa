@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>AgendaKu - Pengingat Agenda</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <button id="izinNotif">Aktifkan Pengingat</button>
 
   <!-- PWA -->
   <link rel="manifest" href="manifest.json">
@@ -68,6 +69,15 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('service-worker.js');
 }
 </script>
+<form id="agendaForm">
+  <input id="judul" required />
+  <textarea id="deskripsi"></textarea>
+  <input id="waktu" type="datetime-local" required />
+  <button type="submit">Tambah</button>
+</form>
+
+<div id="agendaList"></div>
+
 
 </body>
 </html>
